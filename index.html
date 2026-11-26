@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учим цвета и школьные предметы</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: #fff;
+            color: #667eea;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background: #eef0ff;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #f8f9ff;
+            border: 2px solid #e0e4ff;
+            border-radius: 16px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #667eea;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.25);
+        }
+
+        .card.correct {
+            background: #d4f7dc;
+            border-color: #34a853;
+            animation: pop 0.4s;
+        }
+
+        .card.wrong {
+            background: #ffd6d6;
+            border-color: #e74c3c;
+            animation: shake 0.4s;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .card-emoji {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 6px;
+            line-height: 1;
+        }
+
+        .card-color {
+            height: 44px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .card-ru {
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .card-en {
+            color: #667eea;
+            font-size: 13px;
+            font-style: italic;
+            margin-bottom: 2px;
+        }
+
+        .card-tr {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .card.hidden-info .card-en,
+        .card.hidden-info .card-tr {
+            visibility: hidden;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button.btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #555;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .game-panel {
+            text-align: center;
+        }
+
+        .question {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .question-sub {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e4ff;
+            background: #f8f9ff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #eef0ff;
+        }
+
+        .option.correct {
+            background: #d4f7dc;
+            border-color: #34a853;
+            color: #1e7e34;
+        }
+
+        .option.wrong {
+            background: #ffd6d6;
+            border-color: #e74c3c;
+            color: #b32424;
+        }
+
+        .option:disabled {
+            cursor: default;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #f8f9ff;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .stat b {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result-emoji {
+            font-size: 70px;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .listen-btn {
+            background: #667eea;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .listen-btn:hover {
+            background: #5568d3;
+        }
+
+        .hint {
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎨 Учим цвета и школьные предметы</h1>
+    <p class="subtitle">Нажимайте на карточки, чтобы услышать произношение. Проверьте себя в режиме «Игра»!</p>
+
+    <div class="tabs">
+        <div class="tab active" data-mode="colors">🎨 Цвета</div>
+        <div class="tab" data-mode="school">✏️ Школьные предметы</div>
+        <div class="tab" data-mode="game">🎮 Игра</div>
+    </div>
+
+    <!-- Просмотр карточек -->
+    <div id="cards-view">
+        <div class="grid" id="cards-grid"></div>
+        <div class="controls">
+            <button class="btn btn-secondary" id="toggle-info">👁 Скрыть перевод</button>
+            <button class="btn btn-secondary" id="speak-all">🔊 Произнести всё</button>
+        </div>
+        <p class="hint">Нажмите на карточку, чтобы услышать слово на английском</p>
+    </div>
+
+    <!-- Игра -->
+    <div id="game-view" class="game-panel hidden">
+        <div class="progress">
+            <div class="stat">Счёт: <b id="score">0</b></div>
+            <div class="stat">Вопрос: <b id="q-num">1</b> / <b id="q-total">10</b></div>
+        </div>
+        <div class="question" id="question-text">Что это?</div>
+        <div class="question-sub" id="question-sub">Выберите правильный перевод</div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <!-- Результат -->
+    <div id="result-view" class="result-screen hidden">
+        <div class="result-emoji" id="result-emoji">🏆</div>
+        <div class="result-text" id="result-text"></div>
+        <button class="btn btn-primary" id="restart">🔄 Играть снова</button>
+    </div>
+</div>
+
+<script>
+    const COLORS = [
+        { ru: 'Красный', en: 'Red', tr: '[red]', hex: '#e74c3c', emoji: '🔴' },
+        { ru: 'Синий', en: 'Blue', tr: '[bluː]', hex: '#3498db', emoji: '🔵' },
+        { ru: 'Зелёный', en: 'Green', tr: '[ɡriːn]', hex: '#2ecc71', emoji: '🟢' },
+        { ru: 'Жёлтый', en: 'Yellow', tr: '[ˈjeləʊ]', hex: '#f1c40f', emoji: '🟡' },
+        { ru: 'Оранжевый', en: 'Orange', tr: '[ˈɒrɪndʒ]', hex: '#e67e22', emoji: '🟠' },
+        { ru: 'Фиолетовый', en: 'Purple', tr: '[ˈpɜːpl]', hex: '#9b59b6', emoji: '🟣' },
+        { ru: 'Розовый', en: 'Pink', tr: '[pɪŋk]', hex: '#ff9ff3', emoji: '🌸' },
+        { ru: 'Коричневый', en: 'Brown', tr: '[braʊn]', hex: '#8b4513', emoji: '🟤' },
+        { ru: 'Чёрный', en: 'Black', tr: '[blæk]', hex: '#222222', emoji: '⚫' },
+        { ru: 'Белый', en: 'White', tr: '[waɪt]', hex: '#ffffff', emoji: '⚪' },
+        { ru: 'Серый', en: 'Grey', tr: '[ɡreɪ]', hex: '#95a5a6', emoji: '🩶' },
+        { ru: 'Голубой', en: 'Light blue', tr: '[laɪt bluː]', hex: '#a4d8f0', emoji: '💠' }
+    ];
+
+    const SCHOOL = [
+        { ru: 'Книга', en: 'Book', tr: '[bʊk]', emoji: '📖' },
+        { ru: 'Ручка', en: 'Pen', tr: '[pen]', emoji: '🖊️' },
+        { ru: 'Карандаш', en: 'Pencil', tr: '[ˈpensl]', emoji: '✏️' },
+        { ru: 'Тетрадь', en: 'Notebook', tr: '[ˈnəʊtbʊk]', emoji: '📓' },
+        { ru: 'Ластик', en: 'Eraser', tr: '[ɪˈreɪzə]', emoji: '🧽' },
+        { ru: 'Линейка', en: 'Ruler', tr: '[ˈruːlə]', emoji: '📏' },
+        { ru: 'Рюкзак', en: 'Backpack', tr: '[ˈbækpæk]', emoji: '🎒' },
+        { ru: 'Доска', en: 'Board', tr: '[bɔːd]', emoji: '📋' },
+        { ru: 'Мел', en: 'Chalk', tr: '[tʃɔːk]', emoji: '🖍️' },
+        { ru: 'Клей', en: 'Glue', tr: '[ɡluː]', emoji: '🧴' },
+        { ru: 'Ножницы', en: 'Scissors', tr: '[ˈsɪzəz]', emoji: '✂️' },
+        { ru: 'Кисточка', en: 'Brush', tr: '[brʌʃ]', emoji: '🖌️' }
+    ];
+
+    let currentMode = 'colors';
+    let hideInfo = false;
+    let game = { score: 0, qNum: 0, total: 10, current: null, items: [] };
+
+    const cardsGrid = document.getElementById('cards-grid');
+    const cardsView = document.getElementById('cards-view');
+    const gameView = document.getElementById('game-view');
+    const resultView = document.getElementById('result-view');
+    const toggleBtn = document.getElementById('toggle-info');
+    const speakAllBtn = document.getElementById('speak-all');
+
+    // Speech synthesis
+    function speak(text, lang = 'en-US') {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+    }
+
+    function getData() {
+        return currentMode === 'colors' ? COLORS : SCHOOL;
+    }
+
+    // Рендер карточек
+    function renderCards() {
+        const data = getData();
+        cardsGrid.innerHTML = '';
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card' + (hideInfo ? ' hidden-info' : '');
+
+            if (currentMode === 'colors') {
+                const colorBox = document.createElement('div');
+                colorBox.className = 'card-color';
+                colorBox.style.background = item.hex;
+                if (item.hex === '#ffffff') colorBox.style.border = '2px solid #ddd';
+                card.appendChild(colorBox);
+            } else {
+                const emoji = document.createElement('span');
+                emoji.className = 'card-emoji';
+                emoji.textContent = item.emoji;
+                card.appendChild(emoji);
+            }
+
+            const ru = document.createElement('div');
+            ru.className = 'card-ru';
+            ru.textContent = item.ru;
+
+            const en = document.createElement('div');
+            en.className = 'card-en';
+            en.textContent = item.en;
+
+            const tr = document.createElement('div');
+            tr.className = 'card-tr';
+            tr.textContent = item.tr;
+
+            card.appendChild(ru);
+            card.appendChild(en);
+            card.appendChild(tr);
+
+            card.addEventListener('click', () => speak(item.en));
+            cardsGrid.appendChild(card);
+        });
+    }
+
+    // Переключение вкладок
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentMode = tab.dataset.mode;
+
+            cardsView.classList.add('hidden');
+            gameView.classList.add('hidden');
+            resultView.classList.add('hidden');
+
+            if (currentMode === 'game') {
+                startGame();
+            } else {
+                cardsView.classList.remove('hidden');
+                renderCards();
+            }
+        });
+    });
+
+    // Скрыть/показать перевод
+    toggleBtn.addEventListener('click', () => {
+        hideInfo = !hideInfo;
+        toggleBtn.textContent = hideInfo ? '👁 Показать перевод' : '👁 Скрыть перевод';
+        renderCards();
+    });
+
+    // Произнести всё
+    speakAllBtn.addEventListener('click', () => {
+        const data = getData();
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        data.forEach((item, i) => {
+            const u = new SpeechSynthesisUtterance(item.en);
+            u.lang = 'en-US';
+            u.rate = 0.8;
+            window.speechSynthesis.speak(u);
+        });
+    });
+
+    // Игра
+    function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function startGame() {
+        game = { score: 0, qNum: 0, total: 10, current: null, items: [] };
+        document.getElementById('score').textContent = '0';
+        document.getElementById('q-num').textContent = '1';
+        document.getElementById('q-total').textContent = '10';
+        gameView.classList.remove('hidden');
+        resultView.classList.add('hidden');
+        cardsView.classList.add('hidden');
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        if (game.qNum >= game.total) {
+            endGame();
+            return;
+        }
+        game.qNum++;
+        document.getElementById('q-num').textContent = game.qNum;
+        document.getElementById('score').textContent = game.score;
+
+        // Смешиваем цвета и предметы
+        const all = [...COLORS, ...SCHOOL];
+        const questionItem = all[Math.floor(Math.random() * all.length)];
+        game.current = questionItem;
+
+        const type = Math.random() < 0.5 ? 'ru2en' : 'en2ru';
+
+        const questionText = document.getElementById('question-text');
+        const questionSub = document.getElementById('question-sub');
+        const optionsEl = document.getElementById('options');
+        optionsEl.innerHTML = '';
+
+        if (type === 'ru2en') {
+            questionText.textContent = questionItem.ru;
+            questionSub.textContent = 'Как это будет по-английски?';
+        } else {
+            questionText.textContent = questionItem.en;
+            questionSub.textContent = 'Как это переводится на русский?';
+            speak(questionItem.en);
+        }
+
+        // 4 варианта: 1 правильный + 3 случайных
+        const wrongPool = all.filter(x => x !== questionItem);
+        const wrongs = shuffle(wrongPool).slice(0, 3);
+        const options = shuffle([questionItem, ...wrongs]);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.textContent = type === 'ru2en' ? opt.en : opt.ru;
+            btn.addEventListener('click', () => handleAnswer(btn, opt, questionItem, type));
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(btn, chosen, correct, type) {
+        const buttons = document.querySelectorAll('.option');
+        buttons.forEach(b => b.disabled = true);
+
+        const isCorrect = chosen === correct;
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            game.score++;
+            document.getElementById('score').textContent = game.score;
+            speak(correct.en);
+        } else {
+            btn.classList.add('wrong');
+            buttons.forEach(b => {
+                if (b.textContent === (type === 'ru2en' ? correct.en : correct.ru)) {
+                    b.classList.add('correct');
+                }
+            });
+        }
+
+        setTimeout(() => nextQuestion(), 1200);
+    }
+
+    function endGame() {
+        gameView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+
+        const percent = game.score / game.total;
+        let emoji, text;
+        if (percent >= 0.9) {
+            emoji = '🏆'; text = `Отлично! ${game.score} из ${game.total}!`;
+        } else if (percent >= 0.7) {
+            emoji = '🎉'; text = `Хорошо! ${game.score} из ${game.total}.`;
+        } else if (percent >= 0.5) {
+            emoji = '👍'; text = `Неплохо! ${game.score} из ${game.total}.`;
+        } else {
+            emoji = '📚'; text = `Стоит повторить! ${game.score} из ${game.total}.`;
+        }
+        document.getElementById('result-emoji').textContent = emoji;
+        document.getElementById('result-text').textContent = text;
+    }
+
+    document.getElementById('restart').addEventListener('click', startGame);
+
+    // Первичный рендер
+    renderCards();
+</script>
+</body>
+</html>
