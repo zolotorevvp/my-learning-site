@@ -160,6 +160,14 @@
             visibility: hidden;
         }
 
+        .cards-section-title {
+            grid-column: 1 / -1;
+            color: #555;
+            font-size: 18px;
+            margin-top: 5px;
+            text-align: left;
+        }
+
         .controls {
             display: flex;
             gap: 10px;
@@ -555,6 +563,8 @@
         key: `${item.personal}-${form}`,
         en: item[form],
         ru: item[`${form}Ru`],
+        tr: item[`${form}Tr`],
+        emoji: form === 'personal' ? '👤' : '🏷️',
         form
     })));
 
@@ -588,26 +598,33 @@
     function getData() {
         if (currentMode === 'colors') return COLORS;
         if (currentMode === 'school') return SCHOOL;
-        return PRONOUNS;
+        return [...PRONOUNS, ...PRONOUN_FORMS];
     }
 
     function getEnglishText(item) {
-        return currentMode === 'pronouns' ? `${item.personal} — ${item.possessive}` : item.en;
+        return currentMode === 'pronouns' && item.personal ? `${item.personal} — ${item.possessive}` : item.en;
     }
 
     function getTranscription(item) {
-        return currentMode === 'pronouns' ? `${item.personalTr} — ${item.possessiveTr}` : item.tr;
+        return currentMode === 'pronouns' && item.personal ? `${item.personalTr} — ${item.possessiveTr}` : item.tr;
     }
 
     function getSpeechText(item) {
-        return currentMode === 'pronouns' ? `${item.personal}. ${item.possessive}.` : item.en;
+        return currentMode === 'pronouns' && item.personal ? `${item.personal}. ${item.possessive}.` : item.en;
     }
 
     // Рендер карточек
     function renderCards() {
         const data = getData();
         cardsGrid.innerHTML = '';
-        data.forEach(item => {
+        data.forEach((item, index) => {
+            if (currentMode === 'pronouns' && (index === 0 || index === PRONOUNS.length)) {
+                const title = document.createElement('div');
+                title.className = 'cards-section-title';
+                title.textContent = index === 0 ? 'Пары местоимений' : 'Отдельные местоимения';
+                cardsGrid.appendChild(title);
+            }
+
             const card = document.createElement('div');
             card.className = 'card' + (hideInfo ? ' hidden-info' : '');
 
