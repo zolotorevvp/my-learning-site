@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Учим цвета и школьные предметы</title>
+    <title>Учим английский</title>
     <style>
         * {
             box-sizing: border-box;
@@ -315,27 +315,180 @@
             font-size: 13px;
             margin-top: 20px;
         }
+
+        .lesson-note {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            border-radius: 10px;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 20px;
+            padding: 12px 16px;
+        }
+
+        .matching-board {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .matching-column {
+            display: grid;
+            gap: 10px;
+            align-content: start;
+        }
+
+        .matching-title {
+            color: #888;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .pair-option {
+            min-height: 56px;
+            padding: 10px;
+        }
+
+        .pair-option.selected {
+            background: #667eea;
+            border-color: #667eea;
+            color: #fff;
+        }
+
+        .pair-option:disabled:not(.correct) {
+            opacity: 1;
+        }
+
+        .pair-pronunciation {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            margin-top: 3px;
+            opacity: 0.75;
+        }
+
+        .writing-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .writing-input {
+            width: min(100%, 320px);
+            padding: 12px 16px;
+            border: 2px solid #e0e4ff;
+            border-radius: 12px;
+            color: #333;
+            font: inherit;
+            font-size: 18px;
+            outline: none;
+        }
+
+        .writing-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .writing-input:disabled {
+            background: #f0f0f0;
+        }
+
+        .practice-feedback {
+            min-height: 24px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .practice-feedback.correct {
+            color: #1e7e34;
+        }
+
+        .practice-feedback.wrong {
+            color: #b32424;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .matching-board {
+                gap: 10px;
+            }
+
+            .pair-option {
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1>🎨 Учим цвета и школьные предметы</h1>
-    <p class="subtitle">Нажимайте на карточки, чтобы услышать произношение. Проверьте себя в режиме «Игра»!</p>
+    <h1>📚 Учим английский</h1>
+    <p class="subtitle">Нажимайте на карточки, чтобы услышать произношение. Проверьте себя в игре!</p>
 
     <div class="tabs">
         <div class="tab active" data-mode="colors">🎨 Цвета</div>
         <div class="tab" data-mode="school">✏️ Школьные предметы</div>
+        <div class="tab" data-mode="pronouns">💬 Местоимения</div>
         <div class="tab" data-mode="game">🎮 Игра</div>
     </div>
 
     <!-- Просмотр карточек -->
     <div id="cards-view">
+        <div class="lesson-note hidden" id="pronoun-note">
+            <b>Личное местоимение</b> называет того, о ком идёт речь, а <b>притяжательное</b> показывает принадлежность:
+            <i>I — my book</i> (я — моя книга). Обрати внимание: <b>its</b> пишется без апострофа, а <b>it's</b> означает «it is».
+        </div>
         <div class="grid" id="cards-grid"></div>
         <div class="controls">
             <button class="btn btn-secondary" id="toggle-info">👁 Скрыть перевод</button>
             <button class="btn btn-secondary" id="speak-all">🔊 Произнести всё</button>
+            <button class="btn btn-primary pronoun-practice hidden" id="practice-pairs">🔗 Подобрать пары</button>
+            <button class="btn btn-primary pronoun-practice hidden" id="practice-writing">✍️ Написание</button>
+            <button class="btn btn-primary pronoun-practice hidden" id="practice-translation">🔁 Перевод</button>
         </div>
-        <p class="hint">Нажмите на карточку, чтобы услышать слово на английском</p>
+        <p class="hint" id="cards-hint">Нажмите на карточку, чтобы услышать слово на английском</p>
+    </div>
+
+    <!-- Тренировка местоимений -->
+    <div id="pairs-view" class="game-panel hidden">
+        <div class="progress">
+            <div class="stat">Найдено пар: <b id="pair-score">0</b> / <b id="pair-total">7</b></div>
+        </div>
+        <div class="question">Подберите пары местоимений</div>
+        <div class="question-sub" id="pairs-hint">Выберите личное местоимение, а затем соответствующее ему притяжательное</div>
+        <div class="matching-board">
+            <div class="matching-column">
+                <div class="matching-title">Личные</div>
+                <div class="matching-column" id="personal-options"></div>
+            </div>
+            <div class="matching-column">
+                <div class="matching-title">Притяжательные</div>
+                <div class="matching-column" id="possessive-options"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Написание и перевод местоимений -->
+    <div id="text-practice-view" class="game-panel hidden">
+        <div class="progress">
+            <div class="stat">Счёт: <b id="practice-score">0</b></div>
+            <div class="stat">Вопрос: <b id="practice-q-num">1</b> / <b id="practice-q-total">10</b></div>
+        </div>
+        <div class="question" id="practice-question"></div>
+        <div class="question-sub" id="practice-sub"></div>
+        <div class="writing-area hidden" id="writing-area">
+            <input class="writing-input" id="writing-answer" type="text" aria-label="Введите ответ на английском"
+                   placeholder="Введите слово на английском" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="btn btn-primary" id="check-writing">Проверить</button>
+        </div>
+        <div class="options hidden" id="practice-options"></div>
+        <div class="practice-feedback" id="practice-feedback" aria-live="polite"></div>
     </div>
 
     <!-- Игра -->
@@ -388,16 +541,39 @@
         { ru: 'Кисточка', en: 'Brush', tr: '[brʌʃ]', emoji: '🖌️' }
     ];
 
+    const PRONOUNS = [
+        { ru: 'Я — мой', personal: 'I', personalRu: 'Я', personalTr: '[aɪ]', possessive: 'my', possessiveRu: 'Мой', possessiveTr: '[maɪ]' },
+        { ru: 'Ты / вы — твой / ваш', personal: 'you', personalRu: 'Ты / вы', personalTr: '[juː]', possessive: 'your', possessiveRu: 'Твой / ваш', possessiveTr: '[jʊr]' },
+        { ru: 'Он — его', personal: 'he', personalRu: 'Он', personalTr: '[hiː]', possessive: 'his', possessiveRu: 'Его', possessiveTr: '[hɪz]' },
+        { ru: 'Она — её', personal: 'she', personalRu: 'Она', personalTr: '[ʃiː]', possessive: 'her', possessiveRu: 'Её', possessiveTr: '[hɜːr]' },
+        { ru: 'Оно — его / её', personal: 'it', personalRu: 'Оно', personalTr: '[ɪt]', possessive: 'its', possessiveRu: 'Его / её', possessiveTr: '[ɪts]' },
+        { ru: 'Мы — наш', personal: 'we', personalRu: 'Мы', personalTr: '[wiː]', possessive: 'our', possessiveRu: 'Наш', possessiveTr: '[aʊr]' },
+        { ru: 'Они — их', personal: 'they', personalRu: 'Они', personalTr: '[ðeɪ]', possessive: 'their', possessiveRu: 'Их', possessiveTr: '[ðer]' }
+    ];
+
+    const PRONOUN_FORMS = PRONOUNS.flatMap(item => ['personal', 'possessive'].map(form => ({
+        key: `${item.personal}-${form}`,
+        en: item[form],
+        ru: item[`${form}Ru`],
+        form
+    })));
+
     let currentMode = 'colors';
+    let resultAction = 'game';
     let hideInfo = false;
     let game = { score: 0, qNum: 0, total: 10, current: null, items: [] };
 
     const cardsGrid = document.getElementById('cards-grid');
     const cardsView = document.getElementById('cards-view');
+    const pairsView = document.getElementById('pairs-view');
+    const textPracticeView = document.getElementById('text-practice-view');
     const gameView = document.getElementById('game-view');
     const resultView = document.getElementById('result-view');
     const toggleBtn = document.getElementById('toggle-info');
     const speakAllBtn = document.getElementById('speak-all');
+    const practicePairsBtn = document.getElementById('practice-pairs');
+    const pronounNote = document.getElementById('pronoun-note');
+    const cardsHint = document.getElementById('cards-hint');
 
     // Speech synthesis
     function speak(text, lang = 'en-US') {
@@ -410,7 +586,21 @@
     }
 
     function getData() {
-        return currentMode === 'colors' ? COLORS : SCHOOL;
+        if (currentMode === 'colors') return COLORS;
+        if (currentMode === 'school') return SCHOOL;
+        return PRONOUNS;
+    }
+
+    function getEnglishText(item) {
+        return currentMode === 'pronouns' ? `${item.personal} — ${item.possessive}` : item.en;
+    }
+
+    function getTranscription(item) {
+        return currentMode === 'pronouns' ? `${item.personalTr} — ${item.possessiveTr}` : item.tr;
+    }
+
+    function getSpeechText(item) {
+        return currentMode === 'pronouns' ? `${item.personal}. ${item.possessive}.` : item.en;
     }
 
     // Рендер карточек
@@ -430,7 +620,7 @@
             } else {
                 const emoji = document.createElement('span');
                 emoji.className = 'card-emoji';
-                emoji.textContent = item.emoji;
+                emoji.textContent = item.emoji || '💬';
                 card.appendChild(emoji);
             }
 
@@ -440,17 +630,17 @@
 
             const en = document.createElement('div');
             en.className = 'card-en';
-            en.textContent = item.en;
+            en.textContent = getEnglishText(item);
 
             const tr = document.createElement('div');
             tr.className = 'card-tr';
-            tr.textContent = item.tr;
+            tr.textContent = getTranscription(item);
 
             card.appendChild(ru);
             card.appendChild(en);
             card.appendChild(tr);
 
-            card.addEventListener('click', () => speak(item.en));
+            card.addEventListener('click', () => speak(getSpeechText(item)));
             cardsGrid.appendChild(card);
         });
     }
@@ -461,14 +651,25 @@
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             currentMode = tab.dataset.mode;
+            practiceSession++;
 
             cardsView.classList.add('hidden');
+            pairsView.classList.add('hidden');
+            textPracticeView.classList.add('hidden');
             gameView.classList.add('hidden');
             resultView.classList.add('hidden');
 
             if (currentMode === 'game') {
                 startGame();
             } else {
+                const isPronouns = currentMode === 'pronouns';
+                pronounNote.classList.toggle('hidden', !isPronouns);
+                document.querySelectorAll('.pronoun-practice').forEach(btn => {
+                    btn.classList.toggle('hidden', !isPronouns);
+                });
+                cardsHint.textContent = isPronouns
+                    ? 'Нажмите на карточку, чтобы услышать оба местоимения'
+                    : 'Нажмите на карточку, чтобы услышать слово на английском';
                 cardsView.classList.remove('hidden');
                 renderCards();
             }
@@ -488,11 +689,281 @@
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         data.forEach((item, i) => {
-            const u = new SpeechSynthesisUtterance(item.en);
+            const u = new SpeechSynthesisUtterance(getSpeechText(item));
             u.lang = 'en-US';
             u.rate = 0.8;
             window.speechSynthesis.speak(u);
         });
+    });
+
+    // Тренировка пар местоимений
+    let pairScore = 0;
+    let selectedPersonal = null;
+    let selectedPossessive = null;
+    let pairLocked = false;
+    let pairSession = 0;
+
+    function createPairButton(item, type) {
+        const btn = document.createElement('button');
+        const word = type === 'personal' ? item.personal : item.possessive;
+        const transcription = type === 'personal' ? item.personalTr : item.possessiveTr;
+        btn.className = 'option pair-option';
+        btn.dataset.pair = item.personal;
+        btn.dataset.word = word;
+        btn.appendChild(document.createTextNode(word));
+
+        const pronunciation = document.createElement('span');
+        pronunciation.className = 'pair-pronunciation';
+        pronunciation.textContent = transcription;
+        btn.appendChild(pronunciation);
+
+        btn.addEventListener('click', () => selectPairButton(btn, type));
+        return btn;
+    }
+
+    function startPairs() {
+        pairSession++;
+        pairScore = 0;
+        selectedPersonal = null;
+        selectedPossessive = null;
+        pairLocked = false;
+        document.getElementById('pair-score').textContent = '0';
+        document.getElementById('pair-total').textContent = PRONOUNS.length;
+        document.getElementById('pairs-hint').textContent = 'Выберите личное местоимение, а затем соответствующее ему притяжательное';
+
+        const personalOptions = document.getElementById('personal-options');
+        const possessiveOptions = document.getElementById('possessive-options');
+        personalOptions.innerHTML = '';
+        possessiveOptions.innerHTML = '';
+
+        shuffle(PRONOUNS).forEach(item => personalOptions.appendChild(createPairButton(item, 'personal')));
+        shuffle(PRONOUNS).forEach(item => possessiveOptions.appendChild(createPairButton(item, 'possessive')));
+
+        cardsView.classList.add('hidden');
+        gameView.classList.add('hidden');
+        textPracticeView.classList.add('hidden');
+        resultView.classList.add('hidden');
+        pairsView.classList.remove('hidden');
+    }
+
+    function selectPairButton(btn, type) {
+        if (pairLocked || btn.disabled) return;
+
+        const selected = type === 'personal' ? selectedPersonal : selectedPossessive;
+        if (selected === btn) {
+            btn.classList.remove('selected');
+            if (type === 'personal') selectedPersonal = null;
+            else selectedPossessive = null;
+            return;
+        }
+
+        if (selected) selected.classList.remove('selected');
+        btn.classList.add('selected');
+        if (type === 'personal') selectedPersonal = btn;
+        else selectedPossessive = btn;
+        speak(btn.dataset.word);
+
+        if (selectedPersonal && selectedPossessive) checkPair();
+    }
+
+    function checkPair() {
+        const personalButton = selectedPersonal;
+        const possessiveButton = selectedPossessive;
+        const buttons = [personalButton, possessiveButton];
+        selectedPersonal = null;
+        selectedPossessive = null;
+        buttons.forEach(btn => btn.classList.remove('selected'));
+
+        if (personalButton.dataset.pair === possessiveButton.dataset.pair) {
+            buttons.forEach(btn => {
+                btn.classList.add('correct');
+                btn.disabled = true;
+            });
+            pairScore++;
+            document.getElementById('pair-score').textContent = pairScore;
+            document.getElementById('pairs-hint').textContent = `Верно: ${personalButton.dataset.word} — ${possessiveButton.dataset.word}!`;
+            speak(`${personalButton.dataset.word}. ${possessiveButton.dataset.word}.`);
+
+            if (pairScore === PRONOUNS.length) endPairs();
+            return;
+        }
+
+        pairLocked = true;
+        const session = pairSession;
+        buttons.forEach(btn => btn.classList.add('wrong'));
+        document.getElementById('pairs-hint').textContent = 'Это не пара. Попробуйте ещё раз!';
+        setTimeout(() => {
+            if (session !== pairSession) return;
+            buttons.forEach(btn => btn.classList.remove('wrong'));
+            pairLocked = false;
+        }, 500);
+    }
+
+    function endPairs() {
+        resultAction = 'pairs';
+        pairsView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+        document.getElementById('result-emoji').textContent = '🏆';
+        document.getElementById('result-text').textContent = `Отлично! Все ${PRONOUNS.length} пар собраны!`;
+    }
+
+    practicePairsBtn.addEventListener('click', startPairs);
+
+    // Написание и перевод местоимений
+    let practice = { type: 'writing', score: 0, qNum: 0, total: 10, current: null, direction: 'ru2en' };
+    let practiceSession = 0;
+
+    function startTextPractice(type) {
+        practiceSession++;
+        practice = { type, score: 0, qNum: 0, total: 10, current: null, direction: 'ru2en' };
+        document.getElementById('practice-score').textContent = '0';
+        document.getElementById('practice-q-num').textContent = '1';
+        document.getElementById('practice-q-total').textContent = practice.total;
+
+        cardsView.classList.add('hidden');
+        pairsView.classList.add('hidden');
+        gameView.classList.add('hidden');
+        resultView.classList.add('hidden');
+        textPracticeView.classList.remove('hidden');
+        nextTextPractice();
+    }
+
+    function nextTextPractice() {
+        if (practice.qNum >= practice.total) {
+            endTextPractice();
+            return;
+        }
+
+        practice.qNum++;
+        practice.current = PRONOUN_FORMS[Math.floor(Math.random() * PRONOUN_FORMS.length)];
+        practice.direction = Math.random() < 0.5 ? 'ru2en' : 'en2ru';
+        document.getElementById('practice-q-num').textContent = practice.qNum;
+        document.getElementById('practice-score').textContent = practice.score;
+
+        const feedback = document.getElementById('practice-feedback');
+        feedback.textContent = '';
+        feedback.className = 'practice-feedback';
+
+        if (practice.type === 'writing') {
+            renderWritingQuestion();
+        } else {
+            renderTranslationQuestion();
+        }
+    }
+
+    function renderWritingQuestion() {
+        const formName = practice.current.form === 'personal' ? 'личное' : 'притяжательное';
+        document.getElementById('practice-question').textContent = practice.current.ru;
+        document.getElementById('practice-sub').textContent = `Напишите ${formName} местоимение на английском`;
+        document.getElementById('writing-area').classList.remove('hidden');
+        document.getElementById('practice-options').classList.add('hidden');
+
+        const input = document.getElementById('writing-answer');
+        input.value = '';
+        input.disabled = false;
+        document.getElementById('check-writing').disabled = false;
+        input.focus();
+    }
+
+    function renderTranslationQuestion() {
+        const current = practice.current;
+        const isRuToEn = practice.direction === 'ru2en';
+        document.getElementById('practice-question').textContent = isRuToEn ? current.ru : current.en;
+        document.getElementById('practice-sub').textContent = isRuToEn
+            ? 'Как это будет по-английски?'
+            : 'Как это переводится на русский?';
+        document.getElementById('writing-area').classList.add('hidden');
+        document.getElementById('practice-options').classList.remove('hidden');
+        if (!isRuToEn) speak(current.en);
+
+        const optionsEl = document.getElementById('practice-options');
+        optionsEl.innerHTML = '';
+        const wrongs = shuffle(PRONOUN_FORMS.filter(item => item.key !== current.key)).slice(0, 3);
+        const options = shuffle([current, ...wrongs]);
+        options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.dataset.key = option.key;
+            btn.textContent = isRuToEn ? option.en : option.ru;
+            btn.addEventListener('click', () => handleTranslationAnswer(btn, option));
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function checkWritingAnswer() {
+        const input = document.getElementById('writing-answer');
+        if (input.disabled) return;
+
+        const answer = input.value.trim().toLowerCase();
+        if (!answer) {
+            setPracticeFeedback('Введите слово перед проверкой.', false);
+            input.focus();
+            return;
+        }
+
+        input.disabled = true;
+        document.getElementById('check-writing').disabled = true;
+        const isCorrect = answer === practice.current.en.toLowerCase();
+        if (isCorrect) {
+            practice.score++;
+            document.getElementById('practice-score').textContent = practice.score;
+            setPracticeFeedback('Верно!', true);
+            speak(practice.current.en);
+        } else {
+            setPracticeFeedback(`Правильный ответ: ${practice.current.en}.`, false);
+        }
+        scheduleNextTextPractice();
+    }
+
+    function handleTranslationAnswer(btn, chosen) {
+        const buttons = document.querySelectorAll('#practice-options .option');
+        buttons.forEach(button => button.disabled = true);
+        const isCorrect = chosen.key === practice.current.key;
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            practice.score++;
+            document.getElementById('practice-score').textContent = practice.score;
+            setPracticeFeedback('Верно!', true);
+            speak(practice.current.en);
+        } else {
+            btn.classList.add('wrong');
+            buttons.forEach(button => {
+                if (button.dataset.key === practice.current.key) button.classList.add('correct');
+            });
+            const correctAnswer = practice.direction === 'ru2en' ? practice.current.en : practice.current.ru;
+            setPracticeFeedback(`Правильный ответ: ${correctAnswer}.`, false);
+        }
+        scheduleNextTextPractice();
+    }
+
+    function setPracticeFeedback(text, isCorrect) {
+        const feedback = document.getElementById('practice-feedback');
+        feedback.textContent = text;
+        feedback.className = `practice-feedback ${isCorrect ? 'correct' : 'wrong'}`;
+    }
+
+    function scheduleNextTextPractice() {
+        const session = practiceSession;
+        setTimeout(() => {
+            if (session === practiceSession) nextTextPractice();
+        }, 1200);
+    }
+
+    function endTextPractice() {
+        resultAction = practice.type;
+        textPracticeView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+        const percent = practice.score / practice.total;
+        document.getElementById('result-emoji').textContent = percent >= 0.7 ? '🏆' : '📚';
+        document.getElementById('result-text').textContent = `Ваш результат: ${practice.score} из ${practice.total}.`;
+    }
+
+    document.getElementById('practice-writing').addEventListener('click', () => startTextPractice('writing'));
+    document.getElementById('practice-translation').addEventListener('click', () => startTextPractice('translation'));
+    document.getElementById('check-writing').addEventListener('click', checkWritingAnswer);
+    document.getElementById('writing-answer').addEventListener('keydown', event => {
+        if (event.key === 'Enter') checkWritingAnswer();
     });
 
     // Игра
@@ -513,6 +984,8 @@
         gameView.classList.remove('hidden');
         resultView.classList.add('hidden');
         cardsView.classList.add('hidden');
+        pairsView.classList.add('hidden');
+        textPracticeView.classList.add('hidden');
         nextQuestion();
     }
 
@@ -561,7 +1034,7 @@
     }
 
     function handleAnswer(btn, chosen, correct, type) {
-        const buttons = document.querySelectorAll('.option');
+        const buttons = document.querySelectorAll('#options .option');
         buttons.forEach(b => b.disabled = true);
 
         const isCorrect = chosen === correct;
@@ -584,6 +1057,7 @@
     }
 
     function endGame() {
+        resultAction = 'game';
         gameView.classList.add('hidden');
         resultView.classList.remove('hidden');
 
@@ -602,7 +1076,11 @@
         document.getElementById('result-text').textContent = text;
     }
 
-    document.getElementById('restart').addEventListener('click', startGame);
+    document.getElementById('restart').addEventListener('click', () => {
+        if (resultAction === 'pairs') startPairs();
+        else if (resultAction === 'writing' || resultAction === 'translation') startTextPractice(resultAction);
+        else startGame();
+    });
 
     // Первичный рендер
     renderCards();
